@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Hostel Complaint Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">A</div>
+                <div class="sidebar-title">HCMS Admin</div>
+                <button class="menu-toggle" onclick="toggleSidebarMenu()">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name">Administrator</div>
+                    <div class="user-role">System Admin</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="navDashboard" onclick="switchTab('dashboard')">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </button>
+                <button class="nav-item" id="navAll" onclick="switchTab('all')">
+                    <i data-lucide="clipboard-list"></i> All Complaints
+                </button>
+                <button class="nav-item" id="navStudents" onclick="switchTab('students')">
+                    <i data-lucide="users"></i> Registered Students
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="nav-item" onclick="logout()" style="width: 100%; color: #ef4444;">
+                    <i data-lucide="log-out"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top bar -->
+            <div class="top-bar">
+                <h2 class="page-title" id="pageTitle">Admin Dashboard</h2>
+                <div class="top-bar-actions">
+                    <span id="adminText" style="font-size: 0.85rem; font-weight: 500; color: var(--muted-foreground);">System Overview</span>
+                </div>
+            </div>
+
+            <!-- Content Body -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD SECTION -->
+                <section id="sectionDashboard" class="dashboard-section active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Total Lodged</p>
+                                <h3 id="statTotal">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-total">
+                                <i data-lucide="clipboard-list"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Pending</p>
+                                <h3 id="statPending">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-pending">
+                                <i data-lucide="clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>In Progress</p>
+                                <h3 id="statProgress">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-progress">
+                                <i data-lucide="wrench"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Resolved</p>
+                                <h3 id="statResolved">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-resolved">
+                                <i data-lucide="check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Card -->
+                    <div class="card" style="margin-top: 1.5rem;">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activity</h3>
+                            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="switchTab('all')">View All</button>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="table-responsive" style="border: none; box-shadow: none;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Student</th>
+                                            <th>Room</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentComplaintsTable">
+                                        <!-- Content seeded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="recentEmptyState" class="empty-state" style="display: none;">
+                                <i data-lucide="alert-circle" class="empty-state-icon"></i>
+                                <h3>No complaints registered</h3>
+                                <p>All clear! There are no complaints in the system.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. ALL COMPLAINTS SECTION -->
+                <section id="sectionAll" class="dashboard-section">
+                    <!-- Search & Filter Bar -->
+                    <div class="filter-bar">
+                        <div class="search-box">
+                            <i data-lucide="search" class="input-icon"></i>
+                            <input type="text" id="allSearch" class="form-control" placeholder="Search student, room, description..." oninput="filterAllComplaints()">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterCategory">Category:</label>
+                            <select id="filterCategory" class="select-control" onchange="filterAllComplaints()">
+                                <option value="All">All Categories</option>
+                                <option value="Water">Water</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Cleaning">Cleaning</option>
+                                <option value="Internet">Internet</option>
+                                <option value="Food">Food</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterStatus">Status:</label>
+                            <select id="filterStatus" class="select-control" onchange="filterAllComplaints()">
+                                <option value="All">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- All Complaints Table -->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Student</th>
+                                    <th>Room</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allComplaintsTable">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="allEmptyState" class="empty-state" style="display: none;">
+                        <i data-lucide="alert-circle" class="empty-state-icon"></i>
+                        <h3>No complaints matched</h3>
+                        <p>Try refining your search queries or filters.</p>
+                    </div>
+                </section>
+
+                <!-- 3. REGISTERED STUDENTS SECTION -->
+                <section id="sectionStudents" class="dashboard-section">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Registered Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTable">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="studentsEmptyState" class="empty-state" style="display: none;">
+                        <i data-lucide="users" class="empty-state-icon"></i>
+                        <h3>No registered students</h3>
+                        <p>Student registration records will appear here.</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Details Modal with Status Change functionality -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Admin Operations</h3>
+                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: right; margin-bottom: 0.75rem;">
+                    <span class="badge" id="modalStatus">Pending</span>
+                </div>
+                <div class="modal-grid-info">
+                    <div class="modal-info-item">
+                        <label>Student</label>
+                        <span id="modalStudentName">John Doe</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Room</label>
+                        <span id="modalRoom">302-B</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Category</label>
+                        <span id="modalCategory">Water</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Event Date</label>
+                        <span id="modalDate">2026-07-07</span>
+                    </div>
+                </div>
+                <div class="description-block">
+                    <label>Description</label>
+                    <div class="description-content" id="modalDescription">The bathroom tap is leaking...</div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+                    <label for="changeStatusSelect" style="font-weight: 700;">Update Status</label>
+                    <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                        <select id="changeStatusSelect" class="select-control" style="flex: 1;">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="submitStatusUpdate()" style="width: auto; padding: 0.5rem 1rem;">
+                            Update
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="font-size: 0.75rem; color: var(--muted-foreground); margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem;" id="modalTimestamp">
+                    ID: comp_xxxxx
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Actions (Theme Toggle) -->
+    <div class="floating-actions">
+        <button class="btn-circle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i data-lucide="sun" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

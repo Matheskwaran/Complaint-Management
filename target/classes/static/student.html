@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Hostel Complaint Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">H</div>
+                <div class="sidebar-title">HCMS Portal</div>
+                <button class="menu-toggle" onclick="toggleSidebarMenu()">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-avatar" id="avatarLetter">S</div>
+                <div class="user-info">
+                    <div class="user-name" id="usernameDisplay">student</div>
+                    <div class="user-role">Student Account</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" id="navDashboard" onclick="switchTab('dashboard')">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </button>
+                <button class="nav-item" id="navNew" onclick="switchTab('new')">
+                    <i data-lucide="file-plus-2"></i> New Complaint
+                </button>
+                <button class="nav-item" id="navHistory" onclick="switchTab('history')">
+                    <i data-lucide="clipboard-list"></i> Complaint History
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="nav-item" onclick="logout()" style="width: 100%; color: #ef4444;">
+                    <i data-lucide="log-out"></i> Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top bar -->
+            <div class="top-bar">
+                <h2 class="page-title" id="pageTitle">Student Dashboard</h2>
+                <div class="top-bar-actions">
+                    <span id="welcomeText" style="font-size: 0.85rem; font-weight: 500; color: var(--muted-foreground);"></span>
+                </div>
+            </div>
+
+            <!-- Content Body -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD SECTION -->
+                <section id="sectionDashboard" class="dashboard-section active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Total Lodged</p>
+                                <h3 id="statTotal">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-total">
+                                <i data-lucide="clipboard-list"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Pending</p>
+                                <h3 id="statPending">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-pending">
+                                <i data-lucide="clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>In Progress</p>
+                                <h3 id="statProgress">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-progress">
+                                <i data-lucide="wrench"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <p>Resolved</p>
+                                <h3 id="statResolved">0</h3>
+                            </div>
+                            <div class="stat-icon stat-icon-resolved">
+                                <i data-lucide="check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Card -->
+                    <div class="card" style="margin-top: 1.5rem;">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Activity</h3>
+                            <button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="switchTab('history')">View All</button>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="table-responsive" style="border: none; box-shadow: none;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Room</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentComplaintsTable">
+                                        <!-- Content seeded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="recentEmptyState" class="empty-state" style="display: none;">
+                                <i data-lucide="alert-circle" class="empty-state-icon"></i>
+                                <h3>No complaints logged yet</h3>
+                                <p>Get started by lodging a complaint in the side panel.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. NEW COMPLAINT SECTION -->
+                <section id="sectionNew" class="dashboard-section">
+                    <div class="card" style="max-width: 750px; margin: 0 auto;">
+                        <div class="card-header">
+                            <h3 class="card-title">Lodge New Complaint</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="newComplaintForm" onsubmit="submitNewComplaint(event)">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="compName">Full Name</label>
+                                        <input type="text" id="compName" class="form-control" style="padding-left: 1rem;" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="compRoom">Room Number</label>
+                                        <input type="text" id="compRoom" class="form-control" style="padding-left: 1rem;" placeholder="e.g. 302-B" required>
+                                    </div>
+                                </div>
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="compCategory">Category</label>
+                                        <select id="compCategory" class="select-control" style="width: 100%;" required>
+                                            <option value="" disabled selected>Select Category</option>
+                                            <option value="Water">Water</option>
+                                            <option value="Electricity">Electricity</option>
+                                            <option value="Cleaning">Cleaning</option>
+                                            <option value="Internet">Internet</option>
+                                            <option value="Food">Food</option>
+                                            <option value="Others">Others</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="compDate">Event Date</label>
+                                        <input type="date" id="compDate" class="form-control" style="padding-left: 1rem;" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="compDesc">Complaint Description</label>
+                                    <textarea id="compDesc" class="form-control" placeholder="Provide details about the issue..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                                    Submit Complaint <i data-lucide="file-plus-2" style="width: 16px; height: 16px;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. COMPLAINT HISTORY SECTION -->
+                <section id="sectionHistory" class="dashboard-section">
+                    <!-- Search & Filter Bar -->
+                    <div class="filter-bar">
+                        <div class="search-box">
+                            <i data-lucide="search" class="input-icon"></i>
+                            <input type="text" id="historySearch" class="form-control" placeholder="Search description..." oninput="filterHistory()">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterCategory">Category:</label>
+                            <select id="filterCategory" class="select-control" onchange="filterHistory()">
+                                <option value="All">All Categories</option>
+                                <option value="Water">Water</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Cleaning">Cleaning</option>
+                                <option value="Internet">Internet</option>
+                                <option value="Food">Food</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterStatus">Status:</label>
+                            <select id="filterStatus" class="select-control" onchange="filterHistory()">
+                                <option value="All">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Student</th>
+                                    <th>Room</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyComplaintsTable">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="historyEmptyState" class="empty-state" style="display: none;">
+                        <i data-lucide="alert-circle" class="empty-state-icon"></i>
+                        <h3>No complaints matched</h3>
+                        <p>Try refining your search queries or status filters.</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Details View Modal -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Complaint Details</h3>
+                <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: right; margin-bottom: 0.75rem;">
+                    <span class="badge" id="modalStatus">Pending</span>
+                </div>
+                <div class="modal-grid-info">
+                    <div class="modal-info-item">
+                        <label>Student</label>
+                        <span id="modalStudentName">John Doe</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Room</label>
+                        <span id="modalRoom">302-B</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Category</label>
+                        <span id="modalCategory">Water</span>
+                    </div>
+                    <div class="modal-info-item">
+                        <label>Event Date</label>
+                        <span id="modalDate">2026-07-07</span>
+                    </div>
+                </div>
+                <div class="description-block">
+                    <label>Description</label>
+                    <div class="description-content" id="modalDescription">The bathroom tap is leaking...</div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--muted-foreground); margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.75rem;" id="modalTimestamp">
+                    ID: comp_xxxxx &bull; Created at: 2026-07-07 12:00 PM
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Actions (Theme Toggle) -->
+    <div class="floating-actions">
+        <button class="btn-circle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i data-lucide="sun" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="student.js"></script>
+</body>
+</html>
